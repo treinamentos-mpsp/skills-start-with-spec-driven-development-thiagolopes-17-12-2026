@@ -1,3 +1,25 @@
+Versão: 1.0
+
+# Plano Técnico: Weather App
+
+## Baseline
+
+Este plano implementa a versão 1.0 da spec. Mudanças futuras devem atualizar
+este documento por análise de impacto antes de alterar tasks ou código.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    App --> SearchBar
+    App --> useWeather
+    useWeather --> WeatherService
+    WeatherService --> GeocodingAPI[Open-Meteo Geocoding]
+    WeatherService --> ForecastAPI[Open-Meteo Forecast]
+    App --> WeatherCard
+
+Versão: 1.1
+
 ## Delta F5: previsão diária de 7 dias
 
 ### Análise de impacto
