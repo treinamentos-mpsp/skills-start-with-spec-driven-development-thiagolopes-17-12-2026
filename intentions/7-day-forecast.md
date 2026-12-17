@@ -8,8 +8,10 @@ existe.
 
 ## Valor esperado
 
-A pessoa usuária consegue tomar decisões para a semana sem repetir buscas ou
-consultar outra aplicação para conhecer a tendência do tempo.
+Olhar só o clima de hoje não responde à pergunta de quem organiza a semana.
+Sete dias é o horizonte em que a pessoa consegue decidir o que fazer nos
+próximos dias sem repetir buscas ou consultar outra aplicação para conhecer a
+tendência do tempo.
 
 ## Resultados desejados
 
@@ -21,8 +23,8 @@ consultar outra aplicação para conhecer a tendência do tempo.
 
 ## Restrições
 
-- A intenção descreve resultados observáveis, não componentes, tipos,
-   endpoints ou parâmetros de API.
+- A intenção não define componentes, tipos, endpoints ou parâmetros de API;
+   essas decisões ficam para a especificação e o plano.
 - O comportamento atual deve ser preservado durante a evolução.
 - Previsão horária, cidades favoritas e notificações não fazem parte deste
    pedido.
@@ -32,3 +34,6 @@ consultar outra aplicação para conhecer a tendência do tempo.
 - Como a seção de previsão será identificada de forma acessível?
 - Como datas e unidades serão apresentadas de modo consistente com o produto
    atual?
+- A previsão deve incluir hoje ou começar amanhã?
+- Se a previsão falhar, o clima atual continua disponível?
+- Vento e umidade também devem aparecer na previsão diária?
