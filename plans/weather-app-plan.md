@@ -1,3 +1,5 @@
+Versão: 1.0
+
 # Plano Técnico: Weather App
 
 ## Baseline
@@ -15,45 +17,40 @@ flowchart LR
     WeatherService --> GeocodingAPI[Open-Meteo Geocoding]
     WeatherService --> ForecastAPI[Open-Meteo Forecast]
     App --> WeatherCard
-    WeatherCard --> TemperatureLib
-    WeatherCard --> WmoLib
-```
 
-## Modelo de dados
+Versão: 1.1
 
-- `Location`: identidade, nome, coordenadas, país e região opcional.
-- `WeatherData.location`: localização selecionada.
-- `WeatherData.current`: temperatura, sensação, código WMO, vento e umidade.
-- `AsyncState<T>`: estados `idle`, `loading`, `success` e `error`.
+## Delta F5: previsão diária de 7 dias
 
-O modelo da baseline não contém dados diários.
+### Análise de impacto
 
-## Integrações
+| Superfície | Impacto mínimo |
+|---|---|
+| `WeatherData` | Acrescentar `daily` com arrays de data, máxima, mínima e código WMO |
+| Open-Meteo Forecast | Solicitar `daily=temperature_2m_max,temperature_2m_min,weather_code`, `timezone=auto` e `forecast_days=7` |
+| `WeatherCard` | Preservar a região de clima atual e acrescentar uma região acessível com sete entradas diárias |
+| Testes | Usar fixtures com valores distintos e provar serviço, componente e jornada E2E |
 
-| Operação | Endpoint | Parâmetros relevantes |
-|---|---|---|
-| Buscar cidades | `geocoding-api.open-meteo.com/v1/search` | `name`, `count=5`, `language=pt`, `format=json` |
-| Consultar clima | `api.open-meteo.com/v1/forecast` | `latitude`, `longitude`, `current`, `timezone=auto` |
+Os arrays de `daily` são relacionados pelo mesmo índice: `time[i]`,
+`temperature_2m_max[i]`, `temperature_2m_min[i]` e `weather_code[i]`
+representam o mesmo dia.
 
-## Decisões
+### Decisões do delta
 
-| Decisão | Escolha | Motivo |
-|---|---|---|
-| Estado assíncrono | Hook local com union type | O fluxo é pequeno e não exige store global |
-| Acesso externo | Serviço isolado | Mantém fetch e parâmetros fora da UI |
-| Condições | Funções puras WMO | Facilita teste e fallback |
-| E2E | Rotas interceptadas | Elimina dependência da rede real |
+| Decisão | Escolha | Alternativa descartada | Motivo |
+|---|---|---|---|
+| Modelo Diário | Estender `WeatherData` com os arrays retornados pela API | Criar uma segunda árvore de estado | Mantém clima atual e previsão na mesma resposta |
+| Período | `forecast_days=7` | Cortar um retorno maior na UI | O contrato é aplicado na fronteira externa |
+| Campos | Solicitar apenas máxima, mínima e `weather_code` | Solicitar todos os campos diários | Evita dados sem requisito |
+| Apresentação | Estender `WeatherCard` | Criar outro fluxo de seleção | Preserva a jornada existente |
 
-## Estratégia de testes
+### Estratégia de testes do delta
 
-| Critérios | Nível | Evidência |
-|---|---|---|
-| CA1.1–CA1.4 | Serviço, hook, componente e E2E | `src/services/weather.test.ts`, `src/hooks/useWeather.test.ts`, `src/components/SearchBar.test.tsx`, `e2e/search.spec.ts` |
-| CA2.1–CA2.6 | Serviço, hook, componente e E2E | `src/services/weather.test.ts`, `src/hooks/useWeather.test.ts`, `src/components/WeatherCard.test.tsx`, `e2e/search.spec.ts` |
-| CA3.1–CA3.4 | Unitário | `src/lib/temperature.test.ts` |
-| CA4.1–CA4.3 | Unitário e componente | `src/lib/wmo.test.ts`, `src/components/WeatherCard.test.tsx` |
+| Critério | Serviço | Componente | E2E |
+|---|---|---|---|
+| CA5.1 | Prova `forecast_days=7` e sete datas retornadas | Prova exatamente sete entradas | Prova sete entradas após busca e seleção |
+| CA5.2 | Prova os arrays `temperature_2m_max` e `temperature_2m_min` | Prova máxima e mínima associadas a cada dia | Prova máxima e mínima na jornada |
+| CA5.3 | Prova o array `weather_code` | Prova descrição e representação WMO por dia | Prova a condição na jornada |
 
-## Regra de replanejamento
-
-Validação vermelha produz feedback para o planning agent. O agente atualiza
-primeiro este plano e coordena os deltas derivados antes de nova implementação.
+A cobertura de F2 permanece nos testes existentes de serviço, componente e
+E2E para detectar regressão do clima atual.
